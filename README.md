@@ -1,5 +1,7 @@
 # An Improved Doubly-Exponential Upper Bound for Odd Perfect Numbers
 
+[![Verify Proofs](https://github.com/batchatco/opn-dickson-nielsen/actions/workflows/verify.yml/badge.svg)](https://github.com/batchatco/opn-dickson-nielsen/actions/workflows/verify.yml)
+
 **Author:** Bradley Arthur Taylor  
 **Paper:** [`paper/main.pdf`](paper/main.pdf) ([`paper/main.tex`](paper/main.tex))
 

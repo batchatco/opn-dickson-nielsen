@@ -568,6 +568,9 @@ As a lightweight independent cross-check of the arithmetic thresholds and histor
 \section*{AI-assistance disclosure}
 Large-language-model AI coding and mathematical research assistants were used extensively in this work to explore proof strategies, refine the pure-integer arguments, formalize the Lean~4 proof, write the exact-rational numerical checker, audit edge cases, and draft and edit the manuscript. Theorem~\ref{thm:main} (including Euler's theorem, $\omega(N) \ge 3$, and all intermediate lemmas) is formally proved end-to-end in Lean~4 (\path{lean/AxiomAudit.lean}), all exact rational and integer thresholds are independently verified by \path{src/verify_dickson_nielsen.py}, external citations were checked against primary sources, and the author takes full responsibility for the mathematical correctness of the paper.
 
+\section*{Data and code availability}
+The Lean~4 formalization (\path{lean/Foundation.lean}, \path{lean/PhaseAmplification.lean}, \path{lean/PrimePowerSqueeze.lean}, and \path{lean/DicksonNielsen.lean}), axiom audit (\path{lean/AxiomAudit.lean}), exact-rational checker (\path{src/verify_dickson_nielsen.py}), LaTeX source (\path{paper/main.tex}, \path{paper/main.bib}), and GitHub Actions verification workflow (\path{.github/workflows/verify.yml}) are publicly available at \url{https://github.com/batchatco/opn-dickson-nielsen}.
+
 \bibliographystyle{amsplain}
 \bibliography{main}
 
