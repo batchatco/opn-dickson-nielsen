@@ -8,7 +8,9 @@
 \usepackage{microtype}
 \usepackage{etoolbox}
 \usepackage{cite}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks,
+  pdftitle={An Improved Doubly-Exponential Upper Bound for Odd Perfect Numbers},
+  pdfauthor={Bradley Arthur Taylor}]{hyperref}
 
 \makeatletter
 \patchcmd{\@maketitle}{\@setauthors}{\@setauthors\par\vspace{4pt}{\centering\small\@date\par}}{}{}
@@ -36,17 +38,13 @@
 \email{bradley.taylor@serrano.com}
 \date{December 7, 2026}
 
-\subjclass[2020]{11A25, 11Y70}
+\subjclass[2020]{11A25, 11Y70, 68V20}
 \keywords{Odd perfect numbers, Dickson's finiteness theorem, divisor-sum function, Fermat sequences, formal verification, Lean~4}
 
 \begin{document}
 
 \begin{abstract}
-Let $N$ be an odd perfect number with $k = \omega(N)$ distinct prime factors. Since Nielsen's~(2003) bound $N < 2^{4^k}$, later refinements by Chen and Tang~(2014, $N < 2^{4^k - 2^k}$) and Nielsen~(2015, $N < 2^{(2^k - 1)^2}$) improved only the lower-order $O(2^k)$ terms in the exponent. We break the leading constant $1$ in front of $4^k$ unconditionally, proving that every odd perfect number $N$ with $k = \omega(N)$ satisfies
-\[
-  N < 2^{\frac{7}{8} \cdot 4^k} = 2^{7 \cdot 2^{2k - 3}} \qquad \text{(equivalently, } N^8 < 2^{7 \cdot 4^k}\text{)}.
-\]
-This improves Nielsen's $2^{(2^k - 1)^2}$ bound for every $k \ge 4$ by a factor of $2^{\frac{1}{8} \cdot 4^k - 2^{k+1} + 1}$ (saving $129{,}025$ binary digits already at the known minimum $k = 10$). The proof is completely elementary and self-contained, combining: (i)~a sharp Fermat-sequence phase amplification bound that eliminates $+1$ drift across arbitrarily many alternating phases, (ii)~a $2$-adic non-equality preserving strict transitions in an alternating Down/Up state machine, and (iii)~a paired direct-and-dual odd-parity congruence squeeze on the last two prime-power components combined with a unimodal endpoint bound on the final phase. The entire proof---from literal definitions of primality and $\sigma(n)$, including Euler's theorem and $\omega(N) \ge 3$---is formally machine-checked end-to-end in pure Lean~4 (\texttt{v4.36.0}, core and \texttt{Init} only, with no Mathlib or external dependencies).
+Let $N$ be an odd perfect number with $k = \omega(N)$ distinct prime factors. Since Nielsen's~(2003) bound $N < 2^{4^k}$, later published refinements by Chen and Tang~(2014, $N < 2^{4^k - 2^k}$) and Nielsen~(2015, $N < 2^{(2^k - 1)^2}$) improved only the lower-order $O(2^k)$ terms in the exponent. We reduce the leading constant $1$ in front of $4^k$ unconditionally to $7/8$, proving that every odd perfect number $N$ with $k = \omega(N)$ satisfies $N < 2^{\frac{7}{8} \cdot 4^k} = 2^{7 \cdot 2^{2k - 3}}$ (equivalently, $N^8 < 2^{7 \cdot 4^k}$). This improves Nielsen's $2^{(2^k - 1)^2}$ bound for every $k \ge 4$ by a factor of $2^{\frac{1}{8} \cdot 4^k - 2^{k+1} + 1}$ (saving $129{,}025$ binary digits already at the known minimum $k = 10$). The proof is completely elementary and self-contained, combining: (i)~a pure-integer proof of Nielsen's Fermat-sequence crossing bound (avoiding $+1$ drift across arbitrarily many alternating phases), (ii)~a $2$-adic non-equality preserving strict transitions in an alternating Down/Up state machine, and (iii)~our main new mechanism---a paired direct-and-dual odd-parity congruence squeeze on the last two prime-power components combined with a unimodal endpoint bound on the final phase. The entire proof---from literal definitions of primality and $\sigma(n)$, including Euler's theorem and $\omega(N) \ge 3$---is formally machine-checked end-to-end in pure Lean~4 (\texttt{v4.36.0}, core and \texttt{Init} only, with no Mathlib or external dependencies).
 \end{abstract}
 
 \maketitle
@@ -80,9 +78,9 @@ Nielsen (2015)~\cite{Nielsen2015} & $2^{(2^k - 1)^2}$ & $4^k - 2^{k+1} + 1$ \\
 \end{tabular}
 \end{table}
 
-For twenty-three years since Nielsen~\cite{Nielsen2003}, every improvement to $N < 2^{4^k}$ has shaved only lower-order $O(2^k)$ terms from the exponent while leaving the leading coefficient $1$ in front of $4^k$ untouched. The obstacle is structural: in the Heath-Brown--Nielsen induction, each of the $k$ distinct primes $p_i$ contributes two doublings of the exponent (one to bound $p_i$, and one to bound its prime power $p_i^{a_i}$), yielding $2^{2k} = 4^k$, and the final step applies the trivial bound $Q^E < 2 M$ (or $N < 2 M^2$) to the last prime-power component $Q^E \parallel N$, which doubles the exponent one last time to $4^k$.
+In the published literature since Nielsen~\cite{Nielsen2003}, subsequent improvements to $N < 2^{4^k}$---namely Chen--Tang~\cite{ChenTang2014} and Nielsen~\cite{Nielsen2015}---have shaved only lower-order $O(2^k)$ terms from the exponent while leaving the leading coefficient $1$ in front of $4^k$ untouched. (More recently, Stone~\cite{Stone2024} proved sharper first-stage product bounds and announced a forthcoming upper bound for $N$ in a planned Part~IV, which has not yet appeared in print.) The obstacle to lowering the leading constant $1$ is structural: in the Heath-Brown--Nielsen induction, each of the $k$ distinct primes $p_i$ contributes two doublings of the exponent (one to bound $p_i$, and one to bound its prime power $p_i^{a_i}$), yielding $2^{2k} = 4^k$, and the final step applies the trivial bound $Q^E < 2 M$ (or $N < 2 M^2$) to the last prime-power component $Q^E \parallel N$, which doubles the exponent one last time to $4^k$.
 
-Our main theorem breaks the leading constant $1$ down to $7/8$.
+Our main theorem reduces the leading constant $1$ in the published bounds down to $7/8$.
 
 \begin{theorem}\label{thm:main}
 For every odd perfect number $N$ with $k = \omega(N)$ distinct prime factors,
@@ -101,14 +99,14 @@ At the known unconditional lower bound $k = \omega(N) \ge 10$~\cite{Nielsen2015}
 \subsection*{Overview of the proof}
 The proof is completely elementary---every step is carried out in pure natural-number arithmetic without calculus, logarithms, or external lower bounds on $\omega(N)$ or small prime factors---and rests on three components:
 \begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
-\item \emph{Drift-free phase amplification (Section~\ref{sec:phase}).} For any minimal crossing prefix $2 \le x_1 \le \dots \le x_m$ across a rational barrier $A_0 / B_0 < 1$, a pure-algebraic comparison with the Fermat sequence $C_0 = A_0 + 1$, $v_j = C_0^{2^{j-1}} + 1$ ($j < m$), $v_m = C_0^{2^{m-1}}$ yields $A_0 \prod_{i=1}^m x_i < (A_0 + 1)^{2^m} \le B_0^{2^m}$. Because the right-hand side is $B_0^{2^m}$ rather than $(B_0 + 1)^{2^m}$, no $+1$ drift accumulates across arbitrarily many alternating phases.
-\item \emph{Universal prime-power squeeze (Section~\ref{sec:squeeze}).} For any factorization $N = M p^a Q^E$ with $p^a \parallel N$ and $Q^E \parallel N$, paired direct and dual odd-parity congruences modulo $p^{a - s}$ (generalizing the congruence step of Acquaah--Konyagin~\cite{AcquaahKonyagin2012} to an arbitrary pair of prime-power components) force one of four explicit upper bounds on $N^2$ in terms of $M$, $Q$, and $p^{a+1}$.
+\item \emph{Drift-free phase amplification (Section~\ref{sec:phase}).} For any minimal crossing prefix $2 \le x_1 \le \dots \le x_m$ across a rational barrier $A_0 / B_0 < 1$, Nielsen~\cite[Lemma~1.4]{Nielsen2015} proved the sharp Fermat-sequence bound $A_0 \prod_{i=1}^m x_i \le (A_0 + 1)^{2^m} - (A_0 + 1)^{2^{m-1}}$; in Section~\ref{sec:phase} we give a short pure-$\N$ (logarithm-free) proof of the consequence $A_0 \prod_{i=1}^m x_i < (A_0 + 1)^{2^m} \le B_0^{2^m}$. Because the right-hand side is $B_0^{2^m}$ rather than $(B_0 + 1)^{2^m}$, no $+1$ drift accumulates across arbitrarily many alternating phases.
+\item \emph{Universal two-prime-power squeeze (Section~\ref{sec:squeeze})---the new mechanism driving the $7/8$ saving.} For any factorization $N = M p^a Q^E$ with $p^a \parallel N$ and $Q^E \parallel N$, paired direct and dual odd-parity congruences modulo $p^{a - s}$ (generalizing the congruence step of Acquaah--Konyagin~\cite{AcquaahKonyagin2012} to an arbitrary pair of prime-power components) force one of four explicit sub-quadratic upper bounds on $N^2$ in terms of $M$, $Q$, and $p^{a+1}$.
 \item \emph{Alternating state machine and final-phase unimodal closure (Sections~\ref{sec:state}--\ref{sec:final}).} A partition $(T, D, R)$ of the prime factors of $N$ alternates between Down-phases (peeling primes $R \to D$) and Up-phases (fixing prime powers $D \to T$), with strict transitions $A_t \neq B_t$ guaranteed by a three-line mod-$4$ check whenever $D \neq \emptyset$. Termination at $R = \emptyset$ produces a \emph{Final Up-Phase} $(T_*, D_*, \emptyset)$ with $s := |D_*| \ge 1$ and $A_* < 2^{2^{2k - s}}$. Stopping two components early and combining Lemma~\ref{lem:squeeze} with a pure-integer unimodal endpoint bound at exponent $\alpha = 2/7$ and an exact rational telescoping ratio bound $A_*/B_* < 100/91 < 11/10$ yields $N^2 < A_*^{7 \cdot 2^{s-2}} < 2^{7 \cdot 2^{2k - 2}}$, proving~\eqref{eq:main}.
 \end{enumerate}
 
 \section{Phase amplification via Fermat sequences}\label{sec:phase}
 
-In this section we prove our sharp crossing lemma using only natural-number weighted AM--GM and division-free multiplicative Abel summation.
+Under the minimal-crossing hypothesis~\eqref{eq:min_cross} below, Nielsen~\cite[Lemma~1.4]{Nielsen2015} proved the sharp bound $A_0 \prod_{i=1}^m x_i \le (A_0 + 1)^{2^m} - (A_0 + 1)^{2^{m-1}}$. In this section we give a self-contained, logarithm-free proof of the consequence $A_0 \prod_{i=1}^m x_i < (A_0 + 1)^{2^m} \le B_0^{2^m}$ using only natural-number weighted AM--GM and division-free multiplicative Abel summation, matching our Mathlib-free Lean~4 formalization.
 
 \begin{lemma}[Single-factor convexity in $\N$]\label{lem:amgm}
 For all integers $n \ge 0$ and $p, q \ge 0$,
@@ -158,7 +156,7 @@ Multiplying~\eqref{eq:single_log_free} over $i = 1, \dots, m$ and applying multi
 since every factor in the first product is $\le 1$ (as $w_k - w_{k+1} \ge 0$) and the final factor is strictly $< 1$ (as $w_m > 0$). Raising both sides to the integer power $L := \prod_{i=1}^{m} (x_i - 1)$ clears all fractional exponents and denominators, yielding a purely multiplicative induction in $\N$ (as formalized in \path{PhaseAmplification.lean}).
 \end{proof}
 
-\begin{lemma}[Phase Amplification]\label{lem:phase}
+\begin{lemma}[Phase Amplification; cf.~Nielsen~{\cite[Lemma~1.4]{Nielsen2015}}]\label{lem:phase}
 Let $1 \le A_0 < B_0$ be integers, let $m \ge 1$, and let $2 \le x_1 \le x_2 \le \dots \le x_m$ be integers satisfying the minimal crossing condition
 \begin{equation}\label{eq:min_cross}
   \prod_{i=1}^{m-1} \frac{x_i}{x_i - 1} < \frac{B_0}{A_0} \le \prod_{i=1}^{m} \frac{x_i}{x_i - 1}.
@@ -299,11 +297,11 @@ giving~(3).
 \[
   p^a w (Q^d)^2 Q^r < (2 p^s Q^r) w (Q^d)^2 Q^r \quad\Longrightarrow\quad p^a w (Q^d)^2 < 2 Q (p^s w Q^E) < 4 Q M_{\mathrm{small}} p^a,
 \]
-so $w (Q^d)^2 < 4 Q M_{\mathrm{small}}$. Since $p^a < w Q^d$ by~\eqref{eq:wQd}, this implies $p^{2a} < w^2 (Q^d)^2 < 4 Q M_{\mathrm{small}} w$. On the other hand, $Q^{E - d} \mid \sigma(M_{\mathrm{small}}) < 2 M_{\mathrm{small}}$ and $w Q^d < \frac{3}{2} p^a$ give $w Q^E = (w Q^d) Q^{E - d} < 3 M_{\mathrm{small}} p^a$. Multiplying by $4 Q M_{\mathrm{small}} p^a$ and canceling $w p^{2a}$ gives
+so $w (Q^d)^2 < 4 Q M_{\mathrm{small}}$. Since $p^a < w Q^d$ by~\eqref{eq:wQd}, this implies $p^{2a} < w^2 (Q^d)^2 < 4 Q M_{\mathrm{small}} w$. On the other hand, $Q^{E - d} \mid \sigma(M_{\mathrm{small}}) < 2 M_{\mathrm{small}}$ and $w Q^d < \frac{3}{2} p^a$ give $w Q^E = (w Q^d) Q^{E - d} < 3 M_{\mathrm{small}} p^a$. Multiplying these two inequalities gives
 \[
-  p^{2a} (4 Q M_{\mathrm{small}}) w Q^E < (4 Q M_{\mathrm{small}} w) (3 M_{\mathrm{small}} p^a) (p^a) \quad\Longrightarrow\quad p^a Q^E < 12 Q M_{\mathrm{small}}^2,
+  w p^{2a} Q^E = p^{2a} (w Q^E) < (4 Q M_{\mathrm{small}} w) (3 M_{\mathrm{small}} p^a) = 12 Q M_{\mathrm{small}}^2 w p^a,
 \]
-whence $N = M_{\mathrm{small}} p^a Q^E < 12 Q M_{\mathrm{small}}^3$, giving~(4).
+and canceling $w p^a > 0$ yields $p^a Q^E < 12 Q M_{\mathrm{small}}^2$, whence $N = M_{\mathrm{small}} p^a Q^E < 12 Q M_{\mathrm{small}}^3$, giving~(4).
 \end{itemize}
 This exhausts all cases and completes the proof.
 \end{proof}
@@ -368,7 +366,7 @@ Order $R$ increasingly as $p_1 < p_2 < \dots < p_u$, and let $1 \le m \le u$ be 
 If $R' = \emptyset$, we terminate at $(T_*, D_*) = (T, D')$: then $|T| + |D'| = k$ gives $2|T| + |D'| = 2k - |D'|$, proving~(i); and if $|D'| = 1$, then $D = \emptyset$ and $m = 1$, so $2 M_T = B(T, \emptyset) \le 2^{2^{2|T|}} = 2^{2^{2k - 2}}$, proving~(ii). If $R' \neq \emptyset$, then $2|R'| + |D'| = 2|R| + |D| - m < 2|R| + |D|$, and we continue.
 
 \smallskip\noindent\emph{Intermediate Up-phase ($B < A$, $R \neq \emptyset$).}
-Since $M_R < \sigma(M_R)$, identity~\eqref{eq:state_ratio} implies $D \neq \emptyset$ and $\frac{A}{B} < \prod_{p \in D} \frac{y_p}{y_p - 1}$. Order $D$ by nondecreasing $y_p$: $y_{p_1} \le y_{p_2} \le \dots \le y_{p_r}$, and let $1 \le m \le r$ be the \emph{least} index such that $\frac{A}{B} \le \prod_{i=1}^{m} \frac{y_{p_i}}{y_{p_i - 1}}$ (note $y_{p_i} \ge 2$). Set $P_{\mathrm{fix}} := \{p_1, \dots, p_m\}$, $T' := T \cup P_{\mathrm{fix}}$, and $D' := D \setminus P_{\mathrm{fix}}$. Using $M_{P_{\mathrm{fix}}} \prod_{P_{\mathrm{fix}}} p = \prod_{P_{\mathrm{fix}}} y_p$ and $\sigma(M_{P_{\mathrm{fix}}})\prod_{P_{\mathrm{fix}}}(p - 1) = \prod_{P_{\mathrm{fix}}}(y_p - 1)$, we have
+Since $M_R < \sigma(M_R)$, identity~\eqref{eq:state_ratio} implies $D \neq \emptyset$ and $\frac{A}{B} < \prod_{p \in D} \frac{y_p}{y_p - 1}$. Order $D$ by nondecreasing $y_p$: $y_{p_1} \le y_{p_2} \le \dots \le y_{p_r}$, and let $1 \le m \le r$ be the \emph{least} index such that $\frac{A}{B} \le \prod_{i=1}^{m} \frac{y_{p_i}}{y_{p_i} - 1}$ (note $y_{p_i} \ge 2$). Set $P_{\mathrm{fix}} := \{p_1, \dots, p_m\}$, $T' := T \cup P_{\mathrm{fix}}$, and $D' := D \setminus P_{\mathrm{fix}}$. Using $M_{P_{\mathrm{fix}}} \prod_{P_{\mathrm{fix}}} p = \prod_{P_{\mathrm{fix}}} y_p$ and $\sigma(M_{P_{\mathrm{fix}}})\prod_{P_{\mathrm{fix}}}(p - 1) = \prod_{P_{\mathrm{fix}}}(y_p - 1)$, we have
 \[
   A' := A(T', D') = \frac{A \prod_{i=1}^{m} (y_{p_i} - 1)}{\prod_{i=1}^{m} p_i (p_i - 1)}, \qquad
   B' := B(T', D') = \frac{B \prod_{i=1}^{m} y_{p_i}}{\prod_{i=1}^{m} p_i (p_i - 1)}.
@@ -404,7 +402,7 @@ Multiplying the three factors gives $\prod_{p \in L} \frac{y_p}{y_p - 1} < \frac
 \end{proof}
 
 \begin{lemma}[Pure-integer Bernoulli and unimodal endpoint bounds]\label{lem:unimodal}
-Let $A, B, m, x, y$ be integers.
+Let $A, B, m, x, y \in \N$ be nonnegative integers.
 \begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=2pt]
 \item If $1 \le B < A$, $m \ge 1$, $y \ge 2$, and $A(y - 1)^m \le B y^m$, then $(A - B)(y - 1) < m A$. If $m = 2$, then also $(A - B) y < 2A$.
 \item \textup{(Exponent $\alpha = 1/2$.)} If $B + 1 \le A$, $1 \le x \le m A$, and $m + 2 \le A$, then $(B + x)^2 \le A^2 x$.
@@ -544,7 +542,7 @@ Since $192 \cdot 11^4 = 2{,}811{,}072 \le 1350^4 \le (10 X)^4$, canceling $(10 X
 \[
   K_4 N^2 < 144 (10 M_{\mathrm{small}} X)^6 < 144 \cdot 11^6 A_f^6 < 144 \cdot 11^6 \cdot 4^6 A_*^{6 \cdot 2^{s - 2}} \le 144 \cdot 11^6 \cdot 4^6 A_*^{7 \cdot 2^{s - 2}}.
 \]
-Since $144 \cdot 11^6 \cdot 4^6 = 1{,}045{,}164{,}478{,}464 \le 10^6 \cdot 15^4 \cdot 3^2 \cdot 3^{12} \le K_4$, canceling $K_4$ yields~\eqref{eq:N2_goal}.
+Since $144 \cdot 11^6 \cdot 4^6 = 1{,}044{,}909{,}195{,}264 \le 10^6 \cdot 15^4 \cdot 3^2 \cdot 3^{12} \le K_4$, canceling $K_4$ yields~\eqref{eq:N2_goal}.
 \end{enumerate}
 This completes the proof of~\eqref{eq:N2_goal} and hence of Theorem~\ref{thm:main}.
 \end{proof}

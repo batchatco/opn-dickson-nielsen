@@ -53,11 +53,13 @@ def verify_telescoping_ratio() -> None:
 
 def verify_unimodal_bounds() -> None:
     """Verify exact integer thresholds and grid checks for alpha = 1/2, 2/7, 3/7."""
-    # Exact thresholds used in Lean's unimodal_two_sevenths
+    # Exact thresholds & displayed integers used in Lean's unimodal_two_sevenths and paper Section 5
+    assert 39**7 == 137231006679
+    assert 4 * 35**7 == 257357187500
     assert 39**7 <= 4 * 35**7
-    assert 2**7 < 13**2
-    assert 3**7 < 105**2
-    assert 4**7 < 210**2
+    assert 2**7 == 128 < 13**2 == 169
+    assert 3**7 == 2187 < 105**2 == 11025
+    assert 4**7 == 16384 < 210**2 == 44100
 
     # Exact identity for alpha = 1/2: (A - 1 + x)^2 + (x - 1)*((A - 1)^2 - x) = A^2 * x
     for m in range(1, 12):
@@ -90,17 +92,19 @@ def verify_prefactors() -> None:
     L_min = 3
     assert X_min == 135
     # Outcome 1: 16 * 11^4 <= (10 * X)^4 * p_prev^2
+    assert 16 * (11**4) == 234256
     assert 16 * (11**4) <= (10 * X_min) ** 4 * (p_min**2)
     # Outcome 2: 32 * 11^5 <= 10^5 * (p_prev*Q)^4 * p_prev^3 * L^10
+    assert 32 * (11**5) == 5153632
     assert 32 * (11**5) <= (10**5) * (pQ_min**4) * (p_min**3) * (L_min**10)
     # Outcome 3: 192 * 11^4 <= (10 * X)^4
+    assert 192 * (11**4) == 2811072
     assert 192 * (11**4) <= (10 * X_min) ** 4
     # Outcome 4: 144 * 11^6 * 4^6 <= 10^6 * (p_prev*Q)^4 * p_prev^2 * L^12
-    # Wait: let's check both our Lean Outcome 4 bound (using A_f^6 vs A_f^7) and exact constants!
     # In Lean Outcome 4: N^2 < 144 * Q^2 * M^6, multiplied by K4 = 10^6 * Q^4 * p^6 * L^12
     # gives 144 * (10*M*X)^6 < 144 * 11^6 * A_f^6 < 144 * 11^6 * 4^6 * A_*^(6*2^(s-2))
     # <= 144 * 11^6 * 4^6 * A_*^(7*2^(s-2))!
-    # Check 144 * 11^6 * 4^6 vs 10^6 * 15^4 * 3^2 * 3^12:
+    assert 144 * (11**6) * (4**6) == 1044909195264
     assert 144 * (11**6) * (4**6) <= (10**6) * (pQ_min**4) * (p_min**2) * (L_min**12)
 
 
@@ -119,19 +123,29 @@ def verify_lemma1_stress() -> None:
             # Also check exact identity: (f_0 + 1)...(f_{m-1} + 1) = f_m / f_0
             assert prod_f == f[m]
 
-    # Test valid minimal-crossing nondecreasing sequences for m = 1, 2, 3
+    # Exhaustively test ALL admissible minimal-crossing nondecreasing sequences for m = 1, 2 (and sample m = 3)
+    checked_m2 = 0
     for A0 in range(1, 6):
         B0 = A0 + 1
+        # m = 1: B0*(x1 - 1) <= A0*x1  <=>  x1 <= B0 / (B0 - A0) = B0
+        for x1 in range(2, B0 + 1):
+            assert B0 * (x1 - 1) <= A0 * x1
+            assert A0 * x1 < (A0 + 1) ** 2
         # m = 2: 2 <= x1 <= x2, A0*x1 < B0*(x1-1), B0*(x1-1)*(x2-1) <= A0*x1*x2
-        for x1 in range(2, 20):
+        # Since x2/(x2-1) is decreasing, crossing holds for ALL x1 <= x2 <= floor(B0*(x1-1) / (B0*(x1-1) - A0*x1))
+        for x1 in range(2, 25):
             if A0 * x1 < B0 * (x1 - 1):
-                # Minimal x2 satisfying crossing
                 num = B0 * (x1 - 1)
                 den = B0 * (x1 - 1) - A0 * x1
-                x2_min = (num + den - 1) // den
-                for x2 in range(max(x1, x2_min), max(x1, x2_min) + 5):
-                    if B0 * (x1 - 1) * (x2 - 1) <= A0 * x1 * x2:
-                        assert A0 * x1 * x2 < (A0 + 1) ** 4
+                x2_max = num // den
+                if x2_max >= x1:
+                    for x2 in range(x1, x2_max + 1):
+                        assert B0 * (x1 - 1) * (x2 - 1) <= A0 * x1 * x2
+                        assert A0 * x1 * x2 <= (A0 + 1) ** 4 - (A0 + 1) ** 2 < (A0 + 1) ** 4
+                        checked_m2 += 1
+                    # Confirm x2_max + 1 strictly fails to cross:
+                    assert A0 * x1 * (x2_max + 1) < B0 * (x1 - 1) * x2_max
+    assert checked_m2 >= 50
 
 
 def verify_historical_comparison() -> None:

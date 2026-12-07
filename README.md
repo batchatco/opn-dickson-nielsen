@@ -8,7 +8,7 @@
 Let $N$ be an odd perfect number ($\sigma(N) = 2N$, $N$ odd) with $k = \omega(N)$ distinct prime factors. Then unconditionally
 $$N < 2^{\frac{7}{8} \cdot 4^k} = 2^{7 \cdot 2^{2k - 3}} \qquad \bigl(\text{equivalently, } N^8 < 2^{7 \cdot 4^k}\bigr).$$
 
-This is the first unconditional reduction of the leading constant $1 \to \frac{7}{8}$ in front of $4^k$ since Nielsen's $2^{4^k}$ bound (2003). It strictly improves Nielsen's (2015) bound $2^{(2^k - 1)^2}$ for every $k \ge 4$, saving $129{,}025$ binary digits already at the known minimum $k = \omega(N) \ge 10$.
+This reduces the leading constant $1$ in the published bounds $2^{4^k}$ (Nielsen 2003), $2^{4^k - 2^k}$ (Chen–Tang 2014), and $2^{(2^k - 1)^2}$ (Nielsen 2015) unconditionally down to $\frac{7}{8}$. It strictly improves Nielsen's (2015) bound $2^{(2^k - 1)^2}$ for every $k \ge 4$, saving $129{,}025$ binary digits already at the known minimum $k = \omega(N) \ge 10$. (Note: Stone 2024 proved sharper first-stage product bounds and announced a forthcoming bound on $N$ in a planned Part IV not yet published.)
 
 | Reference | Upper bound on $N$ | $\log_2(\text{bound})$ | At $k = 10$ |
 | :--- | :--- | :--- | ---: |
@@ -25,8 +25,8 @@ This is the first unconditional reduction of the leading constant $1 \to \frac{7
 
 The proof is completely elementary (pure natural-number arithmetic, zero calculus, zero logarithms, zero external lower bounds on $\omega(N)$ or small prime factors):
 
-1. **Drift-free Phase Amplification (`lean/PhaseAmplification.lean`):** Pure-$\mathbb{N}$ weighted AM–GM and division-free multiplicative Abel summation against the Fermat comparison sequence $C_0 = A_0 + 1$, $v_j = C_0^{2^{j-1}} + 1$ ($j < m$), $v_m = C_0^{2^{m-1}}$ prove $A_0 \prod_{i=1}^m x_i < (A_0 + 1)^{2^m} \le B_0^{2^m}$ for any minimal crossing prefix, eliminating $+1$ drift across arbitrarily many alternating rounds.
-2. **Universal Prime-Power Squeeze (`lean/PrimePowerSqueeze.lean`):** Paired direct and dual odd-parity congruences modulo $p^{a - s}$ for an arbitrary factorization $N = M_{\mathrm{small}} p^a Q^E$ yield four explicit sub-quadratic upper bounds on $N^2$.
+1. **Drift-free Phase Amplification (`lean/PhaseAmplification.lean`):** Self-contained pure-$\mathbb{N}$ (logarithm-free) proof via weighted AM–GM and division-free multiplicative Abel summation of the consequence $A_0 \prod_{i=1}^m x_i < (A_0 + 1)^{2^m} \le B_0^{2^m}$ of Nielsen's (2015, Lemma 1.4) Fermat-sequence crossing bound, eliminating $+1$ drift across arbitrarily many alternating rounds.
+2. **Universal Two-Prime-Power Squeeze (`lean/PrimePowerSqueeze.lean`) — the new mechanism driving the $7/8$ saving:** Paired direct and dual odd-parity congruences modulo $p^{a - s}$ for an arbitrary factorization $N = M_{\mathrm{small}} p^a Q^E$ yield four explicit sub-quadratic upper bounds on $N^2$.
 3. **Alternating State Machine & Final-Up Unimodal Closure (`lean/DicksonNielsen.lean`):** A 3-line mod-$4$ proof gives $A_t \neq B_t$ whenever the peeled prime set $D \neq \emptyset$, driving an alternating Down/Up reduction to a Final Up-Phase $(T_*, D_*, \emptyset)$ with $s = |D_*| \ge 1$ and $A_* < 2^{2^{2k - s}}$. Stopping two components early and combining the four squeeze outcomes with pure-integer unimodal endpoint bounds ($\alpha = 1/2$ and $\alpha = 2/7$) and an exact rational telescoping ratio bound $\prod_{p \in L} \frac{y_p}{y_p - 1} < \frac{100}{91} < \frac{11}{10}$ proves $N^2 < A_*^{7 \cdot 2^{s-2}} < 2^{7 \cdot 2^{2k - 2}}$.
 
 ## Formal Verification in Pure Lean 4
