@@ -1,0 +1,68 @@
+# An Improved Doubly-Exponential Upper Bound for Odd Perfect Numbers
+
+**Author:** Bradley Arthur Taylor  
+**Paper:** [`paper/main.pdf`](paper/main.pdf) ([`paper/main.tex`](paper/main.tex))
+
+## Main Theorem
+
+Let $N$ be an odd perfect number ($\sigma(N) = 2N$, $N$ odd) with $k = \omega(N)$ distinct prime factors. Then unconditionally
+$$N < 2^{\frac{7}{8} \cdot 4^k} = 2^{7 \cdot 2^{2k - 3}} \qquad \bigl(\text{equivalently, } N^8 < 2^{7 \cdot 4^k}\bigr).$$
+
+This is the first unconditional reduction of the leading constant $1 \to \frac{7}{8}$ in front of $4^k$ since Nielsen's $2^{4^k}$ bound (2003). It strictly improves Nielsen's (2015) bound $2^{(2^k - 1)^2}$ for every $k \ge 4$, saving $129{,}025$ binary digits already at the known minimum $k = \omega(N) \ge 10$.
+
+| Reference | Upper bound on $N$ | $\log_2(\text{bound})$ | At $k = 10$ |
+| :--- | :--- | :--- | ---: |
+| Dickson (1913) | Finite (ineffective) | — | — |
+| Pomerance (1977) | $(4k)^{(4k)^{2^{k^2}}}$ | $(4k)^{2^{k^2}} \log_2(4k)$ | — |
+| Heath-Brown (1994) | $4^{4^k}$ | $2 \cdot 4^k$ | $2{,}097{,}152$ |
+| Cook (1999) | $195^{4^k / 7}$ | $(\frac{\log_2 195}{7}) \cdot 4^k$ | $\approx 1{,}139{,}561$ |
+| Nielsen (2003) | $2^{4^k}$ | $4^k$ | $1{,}048{,}576$ |
+| Chen–Tang (2014) | $2^{4^k - 2^k}$ | $4^k - 2^k$ | $1{,}047{,}552$ |
+| Nielsen (2015) | $2^{(2^k - 1)^2}$ | $4^k - 2^{k+1} + 1$ | $1{,}046{,}529$ |
+| **This work (2026)** | $\mathbf{2^{\frac{7}{8} \cdot 4^k} = 2^{7 \cdot 2^{2k - 3}}}$ | $\mathbf{\frac{7}{8} \cdot 4^k}$ | **$917{,}504$** |
+
+## Proof Highlights
+
+The proof is completely elementary (pure natural-number arithmetic, zero calculus, zero logarithms, zero external lower bounds on $\omega(N)$ or small prime factors):
+
+1. **Drift-free Phase Amplification (`lean/PhaseAmplification.lean`):** Pure-$\mathbb{N}$ weighted AM–GM and division-free multiplicative Abel summation against the Fermat comparison sequence $C_0 = A_0 + 1$, $v_j = C_0^{2^{j-1}} + 1$ ($j < m$), $v_m = C_0^{2^{m-1}}$ prove $A_0 \prod_{i=1}^m x_i < (A_0 + 1)^{2^m} \le B_0^{2^m}$ for any minimal crossing prefix, eliminating $+1$ drift across arbitrarily many alternating rounds.
+2. **Universal Prime-Power Squeeze (`lean/PrimePowerSqueeze.lean`):** Paired direct and dual odd-parity congruences modulo $p^{a - s}$ for an arbitrary factorization $N = M_{\mathrm{small}} p^a Q^E$ yield four explicit sub-quadratic upper bounds on $N^2$.
+3. **Alternating State Machine & Final-Up Unimodal Closure (`lean/DicksonNielsen.lean`):** A 3-line mod-$4$ proof gives $A_t \neq B_t$ whenever the peeled prime set $D \neq \emptyset$, driving an alternating Down/Up reduction to a Final Up-Phase $(T_*, D_*, \emptyset)$ with $s = |D_*| \ge 1$ and $A_* < 2^{2^{2k - s}}$. Stopping two components early and combining the four squeeze outcomes with pure-integer unimodal endpoint bounds ($\alpha = 1/2$ and $\alpha = 2/7$) and an exact rational telescoping ratio bound $\prod_{p \in L} \frac{y_p}{y_p - 1} < \frac{100}{91} < \frac{11}{10}$ proves $N^2 < A_*^{7 \cdot 2^{s-2}} < 2^{7 \cdot 2^{2k - 2}}$.
+
+## Formal Verification in Pure Lean 4
+
+The entire theorem—starting from literal definitions of `IsPrime`, `sigma`, `IsOddPerfect`, `primeFactors`, and `omega`, and proving Euler's theorem and $\omega(N) \ge 3$ from scratch—is machine-checked end-to-end in **pure Lean 4** (`v4.36.0`, core and `Init` only, **zero Mathlib**, zero external dependencies, zero `sorry`, zero `native_decide`):
+
+| File | Lines | Contents |
+| :--- | ---: | :--- |
+| [`lean/Foundation.lean`](lean/Foundation.lean) | 1,046 | Primality, $\sigma(n)$, canonical prime factorization, Euler's theorem, $\omega(N) \ge 3$ |
+| [`lean/PhaseAmplification.lean`](lean/PhaseAmplification.lean) | 689 | Pure-$\mathbb{N}$ weighted AM–GM, multiplicative Abel summation, Lemma 1 (`phase_amplification_le_B`) |
+| [`lean/PrimePowerSqueeze.lean`](lean/PrimePowerSqueeze.lean) | 621 | Paired direct + dual odd-parity congruences, Lemma 2 (`prime_power_squeeze`) |
+| [`lean/DicksonNielsen.lean`](lean/DicksonNielsen.lean) | 2,494 | Telescoping ratio bound, unimodal bounds, alternating state machine, `dickson_nielsen_seven_eighths`, `dickson_nielsen_pow8` |
+| [`lean/AxiomAudit.lean`](lean/AxiomAudit.lean) | 69 | Machine-enforced `Lean.collectAxioms` audit of all 27 key declarations |
+
+### Reproduce Locally
+
+```bash
+# 1. Build and audit the pure Lean 4 formalization (zero Mathlib)
+cd lean
+lake build
+lake env lean AxiomAudit.lean
+
+# 2. Run the zero-float exact rational & integer verifier
+cd ..
+python3 src/verify_dickson_nielsen.py --self-test --table
+```
+
+Expected output of `lake env lean AxiomAudit.lean`:
+```text
+AxiomAudit PASSED: all 27 declarations depend strictly on [propext, Classical.choice, Quot.sound].
+```
+
+## AI-Assistance Disclosure
+
+Large-language-model AI coding and mathematical research assistants were used extensively in this work to explore proof strategies, refine the pure-integer arguments, formalize the Lean 4 proof, write the exact-rational numerical checker, audit edge cases, and draft and edit the manuscript. The main theorem (including Euler's theorem, $\omega(N) \ge 3$, and all intermediate lemmas) is formally proved end-to-end in Lean 4 (`lean/AxiomAudit.lean`), all exact rational and integer thresholds are independently verified by `src/verify_dickson_nielsen.py`, external citations were checked against primary sources, and the author takes full responsibility for the mathematical correctness of the work.
+
+## License
+
+MIT License — see [`LICENSE`](LICENSE).

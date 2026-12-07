@@ -1,0 +1,42 @@
+name: Verify Proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-python:
+    name: Zero-Float Exact Rational Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run standalone exact rational verifier and self-tests (zero floats, stdlib only)
+        run: python3 src/verify_dickson_nielsen.py --self-test
+
+  verify-lean:
+    name: Pure Lean 4 Formalization & Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4 v4.36.0 toolchain
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build DicksonNielsen (pure Lean 4 core + Init, zero external deps)
+        working-directory: lean
+        run: lake build
+
+      - name: Run machine-enforced AxiomAudit
+        working-directory: lean
+        run: lake env lean AxiomAudit.lean

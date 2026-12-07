@@ -1,0 +1,15 @@
+name = "dickson_nielsen"
+version = "1.0.0"
+defaultTargets = ["DicksonNielsen"]
+
+[[lean_lib]]
+name = "Foundation"
+
+[[lean_lib]]
+name = "PhaseAmplification"
+
+[[lean_lib]]
+name = "PrimePowerSqueeze"
+
+[[lean_lib]]
+name = "DicksonNielsen"
