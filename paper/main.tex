@@ -44,7 +44,7 @@
 \begin{document}
 
 \begin{abstract}
-Let $N$ be an odd perfect number with $k = \omega(N)$ distinct prime factors. Since Nielsen's~(2003) bound $N < 2^{4^k}$, later published refinements by Chen and Tang~(2014, $N < 2^{4^k - 2^k}$) and Nielsen~(2015, $N < 2^{(2^k - 1)^2}$) improved only the lower-order $O(2^k)$ terms in the exponent. We reduce the leading constant $1$ in front of $4^k$ unconditionally to $7/8$, proving that every odd perfect number $N$ with $k = \omega(N)$ satisfies $N < 2^{\frac{7}{8} \cdot 4^k} = 2^{7 \cdot 2^{2k - 3}}$ (equivalently, $N^8 < 2^{7 \cdot 4^k}$). This improves Nielsen's $2^{(2^k - 1)^2}$ bound for every $k \ge 4$ by a factor of $2^{\frac{1}{8} \cdot 4^k - 2^{k+1} + 1}$ (saving $129{,}025$ binary digits already at the known minimum $k = 10$). The proof is completely elementary and self-contained, combining: (i)~a pure-integer proof of Nielsen's Fermat-sequence crossing bound (avoiding $+1$ drift across arbitrarily many alternating phases), (ii)~a $2$-adic non-equality preserving strict transitions in an alternating Down/Up state machine, and (iii)~our main new mechanism---a paired direct-and-dual odd-parity congruence squeeze on the last two prime-power components combined with a unimodal endpoint bound on the final phase. The entire proof---from literal definitions of primality and $\sigma(n)$, including Euler's theorem and $\omega(N) \ge 3$---is formally machine-checked end-to-end in pure Lean~4 (\texttt{v4.36.0}, core and \texttt{Init} only, with no Mathlib or external dependencies).
+Let $N$ be an odd perfect number with $k = \omega(N)$ distinct prime factors. Since Nielsen's~(2003) bound $N < 2^{4^k}$, later published refinements by Chen and Tang~(2014, $N < 2^{4^k - 2^k}$) and Nielsen~(2015, $N < 2^{(2^k - 1)^2}$) improved only the lower-order $O(2^k)$ terms in the exponent. We reduce the leading constant $1$ in front of $4^k$ unconditionally to $7/8$, proving that every odd perfect number $N$ with $k = \omega(N)$ satisfies $N < 2^{\frac{7}{8} \cdot 4^k} = 2^{7 \cdot 2^{2k - 3}}$ (equivalently, $N^8 < 2^{7 \cdot 4^k}$). This improves Nielsen's $2^{(2^k - 1)^2}$ bound for every $k \ge 4$ by a factor of $2^{\frac{1}{8} \cdot 4^k - 2^{k+1} + 1}$ (saving $129{,}025$ binary digits already at the known minimum $k = 10$). Building on the Heath-Brown--Cook--Nielsen alternating induction and Nielsen's Fermat-sequence crossing lemma (for which we include self-contained pure-integer proofs for our formalization), the new saving comes from two ingredients: a universal two-prime-power squeeze via paired direct and dual odd-parity congruences, and a final-phase closure that stops two prime powers early and applies an $\alpha = 2/7$ unimodal endpoint bound together with an exact rational telescoping ratio bound. The entire proof---from literal definitions of primality and $\sigma(n)$, including Euler's theorem and $\omega(N) \ge 3$---is formally machine-checked end-to-end in pure Lean~4 (\texttt{v4.36.0}, core and \texttt{Init} only, with no Mathlib or external dependencies).
 \end{abstract}
 
 \maketitle
@@ -78,9 +78,9 @@ Nielsen (2015)~\cite{Nielsen2015} & $2^{(2^k - 1)^2}$ & $4^k - 2^{k+1} + 1$ \\
 \end{tabular}
 \end{table}
 
-In the published literature since Nielsen~\cite{Nielsen2003}, subsequent improvements to $N < 2^{4^k}$---namely Chen--Tang~\cite{ChenTang2014} and Nielsen~\cite{Nielsen2015}---have shaved only lower-order $O(2^k)$ terms from the exponent while leaving the leading coefficient $1$ in front of $4^k$ untouched. (More recently, Stone~\cite{Stone2024} proved sharper first-stage product bounds and announced a forthcoming upper bound for $N$ in a planned Part~IV, which has not yet appeared in print.) The obstacle to lowering the leading constant $1$ is structural: in the Heath-Brown--Nielsen induction, each of the $k$ distinct primes $p_i$ contributes two doublings of the exponent (one to bound $p_i$, and one to bound its prime power $p_i^{a_i}$), yielding $2^{2k} = 4^k$, and the final step applies the trivial bound $Q^E < 2 M$ (or $N < 2 M^2$) to the last prime-power component $Q^E \parallel N$, which doubles the exponent one last time to $4^k$.
+In the published literature since Nielsen~\cite{Nielsen2003}, subsequent improvements to $N < 2^{4^k}$---namely Chen--Tang~\cite{ChenTang2014} and Nielsen~\cite{Nielsen2015}---have shaved only lower-order $O(2^k)$ terms from the exponent while leaving the leading coefficient $1$ in front of $4^k$ untouched. (More recently, Stone~\cite{Stone2024} proved sharper first-stage product bounds and announced a forthcoming upper bound for $N$ in a planned Part~IV, which has not yet appeared in print.) The obstacle to lowering the leading constant $1$ is structural: in the Heath-Brown--Nielsen induction, bounding the $k$ primes and $k$ prime powers proceeds over $2k$ steps, each at most doubling the current exponent, so completing all $2k$ steps yields $2^{2k} = 4^k$ (with the final step doubling the exponent from $2^{2k - 1}$ to $2^{2k} = 4^k$).
 
-Our main theorem reduces the leading constant $1$ in the published bounds down to $7/8$.
+Our main theorem reduces the leading constant $1$ in the published bounds down to $7/8$ by stopping the final phase two prime-power components early and replacing the final doubling with a $7/8$ factor.
 
 \begin{theorem}\label{thm:main}
 For every odd perfect number $N$ with $k = \omega(N)$ distinct prime factors,
@@ -97,16 +97,17 @@ An immediate elementary check gives $\omega(N) \ge 3$ unconditionally: if $\omeg
 At the known unconditional lower bound $k = \omega(N) \ge 10$~\cite{Nielsen2015}, the binary exponent drops from $1{,}046{,}529$ to $917{,}504$, saving $129{,}025$ binary digits.
 
 \subsection*{Overview of the proof}
-The proof is completely elementary---every step is carried out in pure natural-number arithmetic without calculus, logarithms, or external lower bounds on $\omega(N)$ or small prime factors---and rests on three components:
+The proof is completely elementary---requiring no calculus, logarithms, or external lower bounds on $\omega(N)$ or small prime factors, and formalized entirely in pure natural-number arithmetic in Lean~4. Sections~\ref{sec:phase} and~\ref{sec:state} give self-contained integer presentations of the known Cook--Heath-Brown--Nielsen crossing and alternating-phase machinery (specifically~\cite{HeathBrown1994,Cook1999,Nielsen2003,Nielsen2015}), while Sections~\ref{sec:squeeze} and~\ref{sec:final} introduce the two new ingredients responsible for the $7/8$ bound:
 \begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
-\item \emph{Drift-free phase amplification (Section~\ref{sec:phase}).} For any minimal crossing prefix $2 \le x_1 \le \dots \le x_m$ across a rational barrier $A_0 / B_0 < 1$, Nielsen~\cite[Lemma~1.4]{Nielsen2015} proved the sharp Fermat-sequence bound $A_0 \prod_{i=1}^m x_i \le (A_0 + 1)^{2^m} - (A_0 + 1)^{2^{m-1}}$; in Section~\ref{sec:phase} we give a short pure-$\N$ (logarithm-free) proof of the consequence $A_0 \prod_{i=1}^m x_i < (A_0 + 1)^{2^m} \le B_0^{2^m}$. Because the right-hand side is $B_0^{2^m}$ rather than $(B_0 + 1)^{2^m}$, no $+1$ drift accumulates across arbitrarily many alternating phases.
-\item \emph{Universal two-prime-power squeeze (Section~\ref{sec:squeeze})---the new mechanism driving the $7/8$ saving.} For any factorization $N = M p^a Q^E$ with $p^a \parallel N$ and $Q^E \parallel N$, paired direct and dual odd-parity congruences modulo $p^{a - s}$ (generalizing the congruence step of Acquaah--Konyagin~\cite{AcquaahKonyagin2012} to an arbitrary pair of prime-power components) force one of four explicit sub-quadratic upper bounds on $N^2$ in terms of $M$, $Q$, and $p^{a+1}$.
-\item \emph{Alternating state machine and final-phase unimodal closure (Sections~\ref{sec:state}--\ref{sec:final}).} A partition $(T, D, R)$ of the prime factors of $N$ alternates between Down-phases (peeling primes $R \to D$) and Up-phases (fixing prime powers $D \to T$), with strict transitions $A_t \neq B_t$ guaranteed by a three-line mod-$4$ check whenever $D \neq \emptyset$. Termination at $R = \emptyset$ produces a \emph{Final Up-Phase} $(T_*, D_*, \emptyset)$ with $s := |D_*| \ge 1$ and $A_* < 2^{2^{2k - s}}$. Stopping two components early and combining Lemma~\ref{lem:squeeze} with a pure-integer unimodal endpoint bound at exponent $\alpha = 2/7$ and an exact rational telescoping ratio bound $A_*/B_* < 100/91 < 11/10$ yields $N^2 < A_*^{7 \cdot 2^{s-2}} < 2^{7 \cdot 2^{2k - 2}}$, proving~\eqref{eq:main}.
+\item \emph{Fermat-sequence phase amplification (Section~\ref{sec:phase}, after Cook~\cite{Cook1999} and Nielsen~\cite{Nielsen2003,Nielsen2015}).} Under the minimal crossing hypothesis for $2 \le x_1 \le \dots \le x_m$ across $A_0 / B_0 < 1$, Nielsen~\cite[Lemma~1.4]{Nielsen2015} proved $A_0 \prod_{i=1}^m x_i \le (A_0 + 1)^{2^m} - (A_0 + 1)^{2^{m-1}}$ (strengthening~\cite[Lemma~1]{Nielsen2003}). We give a self-contained, logarithm-free proof of the consequence $A_0 \prod_{i=1}^m x_i < (A_0 + 1)^{2^m} \le B_0^{2^m}$, ensuring no $+1$ drift accumulates across alternating rounds.
+\item \emph{Alternating Down/Up state machine (Section~\ref{sec:state}, after Heath-Brown~\cite{HeathBrown1994} and Nielsen~\cite[Lemma~1.5]{Nielsen2015}).} Maintaining a partition $(T, D, R)$ of the prime factors of $N$ with Heath-Brown and Nielsen's parity argument ($4 \mid B$, $4 \nmid A$ whenever $D \neq \emptyset$) forces strict alternating Down-phases ($R \to D$) and Up-phases ($D \to T$) until $R = \emptyset$, reaching a \emph{Final Up-Phase} $(T_*, D_*, \emptyset)$ with $s := |D_*| \ge 1$ and $A_* < 2^{2^{2k - s}}$.
+\item \emph{New ingredient~1: Universal two-prime-power squeeze (Section~\ref{sec:squeeze}).} For any factorization $N = M p^a Q^E$ with $p^a \parallel N$ and $Q^E \parallel N$, paired direct and dual odd-parity congruences modulo $p^{a - t}$ (generalizing the congruence step of Acquaah--Konyagin~\cite{AcquaahKonyagin2012} to an arbitrary pair of prime-power components) force one of four explicit sub-quadratic upper bounds on $N^2$ in terms of $M$, $Q$, and $p^{a+1}$.
+\item \emph{New ingredient~2: Final-phase unimodal closure (Section~\ref{sec:final}).} Stopping the Final Up-Phase two components early and combining Lemma~\ref{lem:squeeze} with a pure-integer unimodal endpoint bound at exponent $\alpha = 2/7$ and an exact rational telescoping ratio bound $\prod_{p \in L} \frac{y_p}{y_p - 1} < \frac{100}{91} < \frac{11}{10}$ yields $N^2 < A_*^{7 \cdot 2^{s-2}} < 2^{7 \cdot 2^{2k - 2}}$, proving~\eqref{eq:main}.
 \end{enumerate}
 
 \section{Phase amplification via Fermat sequences}\label{sec:phase}
 
-Under the minimal-crossing hypothesis~\eqref{eq:min_cross} below, Nielsen~\cite[Lemma~1.4]{Nielsen2015} proved the sharp bound $A_0 \prod_{i=1}^m x_i \le (A_0 + 1)^{2^m} - (A_0 + 1)^{2^{m-1}}$. In this section we give a self-contained, logarithm-free proof of the consequence $A_0 \prod_{i=1}^m x_i < (A_0 + 1)^{2^m} \le B_0^{2^m}$ using only natural-number weighted AM--GM and division-free multiplicative Abel summation, matching our Mathlib-free Lean~4 formalization.
+The results of this section are self-contained, logarithm-free re-proofs of known crossing bounds due to Cook~\cite{Cook1999} and Nielsen~\cite{Nielsen2003,Nielsen2015} (specifically~\cite[Lemmas~1.2 and~1.4]{Nielsen2015}, where the sharper bound $A_0 \prod_{i=1}^m x_i \le (A_0 + 1)^{2^m} - (A_0 + 1)^{2^{m-1}}$ is proved), tailored to our Mathlib-free Lean~4 formalization.
 
 \begin{lemma}[Single-factor convexity in $\N$]\label{lem:amgm}
 For all integers $n \ge 0$ and $p, q \ge 0$,
@@ -133,10 +134,10 @@ For~\eqref{eq:ratio_pow}, set $n := x - 1 \ge 1$, $p := x(v - 1)$, and $q := v(x
 Substituting this into~\eqref{eq:amgm} gives $n p^{n+1} + p^n x(x - 1) \le q^{n+1} + n p^{n+1}$, so canceling $n p^{n+1}$ yields $p^n x (x - 1) \le q^{n+1} = v q^n (x - 1)$. Canceling $x - 1 > 0$ gives~\eqref{eq:ratio_pow}.
 \end{proof}
 
-\begin{lemma}[Multiplicative Abel comparison]\label{lem:karamata}
+\begin{lemma}[Multiplicative Abel comparison; cf.~Cook~{\cite{Cook1999}}, Nielsen~{\cite[Lemma~1.2]{Nielsen2015}}]\label{lem:karamata}
 Let $m \ge 1$, and let $2 \le x_1 \le x_2 \le \dots \le x_m$ and $v_1, \dots, v_m \ge 2$ be integers. Suppose that
 \begin{equation}\label{eq:prefix_dom}
-  \prod_{i=1}^{k} v_i \le \prod_{i=1}^{k} x_i \quad (1 \le k < m) \qquad\text{and}\qquad \prod_{i=1}^{m} v_i < \prod_{i=1}^{m} x_i.
+  \prod_{i=1}^{r} v_i \le \prod_{i=1}^{r} x_i \quad (1 \le r < m) \qquad\text{and}\qquad \prod_{i=1}^{m} v_i < \prod_{i=1}^{m} x_i.
 \end{equation}
 Then
 \begin{equation}\label{eq:karamata_out}
@@ -151,12 +152,12 @@ Rearranging~\eqref{eq:ratio_pow} in rational form gives, for every $1 \le i \le 
 \end{equation}
 Multiplying~\eqref{eq:single_log_free} over $i = 1, \dots, m$ and applying multiplicative Abel summation to the positive weights $w_i := 1/(x_i - 1)$ (which satisfy $w_1 \ge w_2 \ge \dots \ge w_m > 0$ since $x_1 \le \dots \le x_m$) yields
 \[
-  \prod_{i=1}^{m} \frac{x_i / (x_i - 1)}{v_i / (v_i - 1)} \le \left(\prod_{k=1}^{m-1} \left(\frac{\prod_{i=1}^{k} v_i}{\prod_{i=1}^{k} x_i}\right)^{w_k - w_{k+1}}\right) \left(\frac{\prod_{i=1}^{m} v_i}{\prod_{i=1}^{m} x_i}\right)^{w_m} < 1,
+  \prod_{i=1}^{m} \frac{x_i / (x_i - 1)}{v_i / (v_i - 1)} \le \left(\prod_{r=1}^{m-1} \left(\frac{\prod_{i=1}^{r} v_i}{\prod_{i=1}^{r} x_i}\right)^{w_r - w_{r+1}}\right) \left(\frac{\prod_{i=1}^{m} v_i}{\prod_{i=1}^{m} x_i}\right)^{w_m} < 1,
 \]
-since every factor in the first product is $\le 1$ (as $w_k - w_{k+1} \ge 0$) and the final factor is strictly $< 1$ (as $w_m > 0$). Raising both sides to the integer power $L := \prod_{i=1}^{m} (x_i - 1)$ clears all fractional exponents and denominators, yielding a purely multiplicative induction in $\N$ (as formalized in \path{PhaseAmplification.lean}).
+since every factor in the first product is $\le 1$ (as $w_r - w_{r+1} \ge 0$) and the final factor is strictly $< 1$ (as $w_m > 0$). Raising both sides to the integer power $E_0 := \prod_{i=1}^{m} (x_i - 1)$ clears all fractional exponents and denominators, yielding a purely multiplicative induction in $\N$ (as formalized in \path{PhaseAmplification.lean}).
 \end{proof}
 
-\begin{lemma}[Phase Amplification; cf.~Nielsen~{\cite[Lemma~1.4]{Nielsen2015}}]\label{lem:phase}
+\begin{lemma}[Phase Amplification; cf.~Nielsen~{\cite[Lemma~1]{Nielsen2003}} and~{\cite[Lemma~1.4]{Nielsen2015}}]\label{lem:phase}
 Let $1 \le A_0 < B_0$ be integers, let $m \ge 1$, and let $2 \le x_1 \le x_2 \le \dots \le x_m$ be integers satisfying the minimal crossing condition
 \begin{equation}\label{eq:min_cross}
   \prod_{i=1}^{m-1} \frac{x_i}{x_i - 1} < \frac{B_0}{A_0} \le \prod_{i=1}^{m} \frac{x_i}{x_i - 1}.
@@ -246,56 +247,56 @@ Note that because $d \le E$, writing $E + 1 = m d + r$ ($0 \le r < d$) covers ev
 \begin{equation}\label{eq:wQd}
   p^a < w Q^d = \sigma(p^a) < \frac{p}{p - 1} p^a \le \frac{3}{2} p^a \qquad\text{and}\qquad w \mid W,
 \end{equation}
-because $W = \frac{\sigma(M_{\mathrm{small}})}{Q^{E - d}} \cdot w$. Let $s := \nu_p(W) \ge 0$, so $p^s \mid W$. Because $w \mid \sigma(p^a) \equiv 1 \pmod p$, we have $\gcd(p^s, w) = 1$, whence $p^s w \mid W$ and therefore
+because $W = \frac{\sigma(M_{\mathrm{small}})}{Q^{E - d}} \cdot w$. Let $t := \nu_p(W) \ge 0$, so $p^t \mid W$. Because $w \mid \sigma(p^a) \equiv 1 \pmod p$, we have $\gcd(p^t, w) = 1$, whence $p^t w \mid W$ and therefore
 \begin{equation}\label{eq:pswQ}
-  p^s w Q^E \le W Q^E < 2 M_{\mathrm{small}} p^a.
+  p^t w Q^E \le W Q^E < 2 M_{\mathrm{small}} p^a.
 \end{equation}
-If $s \ge a$, then $p^a \le p^s \le W < 2 M_{\mathrm{small}} p^a / Q^E$, forcing $Q^E < 2 M_{\mathrm{small}}$ and again giving~(1). Assume henceforth that $0 \le s < a$, so $a - s \ge 1$.
+If $t \ge a$, then $p^a \le p^t \le W < 2 M_{\mathrm{small}} p^a / Q^E$, forcing $Q^E < 2 M_{\mathrm{small}}$ and again giving~(1). Assume henceforth that $0 \le t < a$, so $a - t \ge 1$.
 
-From $W \sigma(Q^E) = 2 M_{\mathrm{small}} p^a$ and $\gcd(p, 2 M_{\mathrm{small}}) = 1$, we have $p^{a - s} \mid \sigma(Q^E) \mid (Q^{E + 1} - 1)$, so
+From $W \sigma(Q^E) = 2 M_{\mathrm{small}} p^a$ and $\gcd(p, 2 M_{\mathrm{small}}) = 1$, we have $p^{a - t} \mid \sigma(Q^E) \mid (Q^{E + 1} - 1)$, so
 \[
-  Q^{m d + r} \equiv 1 \pmod{p^{a - s}}.
+  Q^{m d + r} \equiv 1 \pmod{p^{a - t}}.
 \]
-On the other hand, $(p - 1) w Q^d = (p - 1)\sigma(p^a) = p^{a + 1} - 1 \equiv -1 \pmod{p^{a - s}}$ (since $a + 1 > a - s \ge 1$). Raising to the $m$-th power and multiplying by $Q^r$ produces the \emph{direct congruence}
+On the other hand, $(p - 1) w Q^d = (p - 1)\sigma(p^a) = p^{a + 1} - 1 \equiv -1 \pmod{p^{a - t}}$ (since $a + 1 > a - t \ge 1$). Raising to the $m$-th power and multiplying by $Q^r$ produces the \emph{direct congruence}
 \begin{equation}\label{eq:direct}
-  \bigl((p - 1) w\bigr)^m - (-1)^m Q^r \equiv 0 \pmod{p^{a - s}},
+  \bigl((p - 1) w\bigr)^m - (-1)^m Q^r \equiv 0 \pmod{p^{a - t}},
 \end{equation}
-while multiplying $Q^{m d + r} \equiv 1 \pmod{p^{a - s}}$ by $((p - 1) w)^{m + 1} Q^{d - r}$ produces the \emph{dual congruence}
+while multiplying $Q^{m d + r} \equiv 1 \pmod{p^{a - t}}$ by $((p - 1) w)^{m + 1} Q^{d - r}$ produces the \emph{dual congruence}
 \begin{equation}\label{eq:dual}
-  \bigl((p - 1) w\bigr)^{m + 1} Q^{d - r} - (-1)^{m + 1} \equiv 0 \pmod{p^{a - s}}.
+  \bigl((p - 1) w\bigr)^{m + 1} Q^{d - r} - (-1)^{m + 1} \equiv 0 \pmod{p^{a - t}}.
 \end{equation}
-Because $p$ and $Q$ are odd, $p - 1$ is even while $Q^r$ and $1$ are odd; hence both left-hand sides of~\eqref{eq:direct} and~\eqref{eq:dual} are odd integers and therefore \emph{nonzero}. Since $p^{a - s}$ divides each nonzero integer, we obtain
+Because $p$ and $Q$ are odd, $p - 1$ is even while $Q^r$ and $1$ are odd; hence both left-hand sides of~\eqref{eq:direct} and~\eqref{eq:dual} are odd integers and therefore \emph{nonzero}. Since $p^{a - t}$ divides each nonzero integer, we obtain
 \begin{equation}\label{eq:congr_bounds}
-  p^{a - s} \le \bigl((p - 1) w\bigr)^m + Q^r \qquad\text{and}\qquad p^{a - s} \le \bigl((p - 1) w\bigr)^{m + 1} Q^{d - r} + 1.
+  p^{a - t} \le \bigl((p - 1) w\bigr)^m + Q^r \qquad\text{and}\qquad p^{a - t} \le \bigl((p - 1) w\bigr)^{m + 1} Q^{d - r} + 1.
 \end{equation}
 We now exhaust the four branches of $m \in \{1, 2\}$ and the relative size of $Q^r$:
 \begin{itemize}[leftmargin=1.6em,itemsep=3pt]
-\item \emph{Branch 2a ($m = 1$, $Q^r \le (p - 1)w$).} By~\eqref{eq:congr_bounds}, $p^{a - s} \le 2(p - 1)w$, so $p^a \le 2(p - 1) p^s w < 2 p W$. Combining with $W Q^E < 2 M_{\mathrm{small}} p^a$ gives $Q^E < 4 p M_{\mathrm{small}}$, hence $N = M_{\mathrm{small}} p^a Q^E < 4 M_{\mathrm{small}}^2 p^{a+1}$. Squaring yields $N^2 < 16 M_{\mathrm{small}}^4 (p^{a+1})^2 < 24 M_{\mathrm{small}}^4 (p^{a+1})^3$, giving~(3).
-\item \emph{Branch 2b ($m = 2$, $Q^r \le ((p - 1)w)^2$).} By~\eqref{eq:congr_bounds}, $p^{a - s} \le 2(p - 1)^2 w^2$, so
+\item \emph{Branch 2a ($m = 1$, $Q^r \le (p - 1)w$).} By~\eqref{eq:congr_bounds}, $p^{a - t} \le 2(p - 1)w$, so $p^a \le 2(p - 1) p^t w < 2 p W$. Combining with $W Q^E < 2 M_{\mathrm{small}} p^a$ gives $Q^E < 4 p M_{\mathrm{small}}$, hence $N = M_{\mathrm{small}} p^a Q^E < 4 M_{\mathrm{small}}^2 p^{a+1}$. Squaring yields $N^2 < 16 M_{\mathrm{small}}^4 (p^{a+1})^2 < 24 M_{\mathrm{small}}^4 (p^{a+1})^3$, giving~(3).
+\item \emph{Branch 2b ($m = 2$, $Q^r \le ((p - 1)w)^2$).} By~\eqref{eq:congr_bounds}, $p^{a - t} \le 2(p - 1)^2 w^2$, so
 \[
-  p^a \le 2(p - 1)^2 (p^s w) w < 2 p^2 W^2.
+  p^a \le 2(p - 1)^2 (p^t w) w < 2 p^2 W^2.
 \]
 Using $N W = M_{\mathrm{small}} p^a (Q^E W) < 2 M_{\mathrm{small}}^2 (p^a)^2$, we obtain
 \[
   N^2 p^a < 2 p^2 (N W)^2 < 8 p^2 M_{\mathrm{small}}^4 p^{4a},
 \]
 and dividing by $p^a$ gives $N^2 < 8 M_{\mathrm{small}}^4 p^{3a + 2} < 24 M_{\mathrm{small}}^4 (p^{a+1})^3$, giving~(3).
-\item \emph{Branch 2c ($m = 1$, $Q^r > (p - 1)w$).} Then $r \ge 1$ (since $(p - 1)w \ge 2 > Q^0$), so $d - r \ge 1$ and $((p - 1)w)^2 Q^{d - r} \ge 4 \cdot 3 = 12 > 1$. Thus~\eqref{eq:congr_bounds} gives $p^{a - s} < 2 Q^r$ and $p^{a - s} < 2 ((p - 1)w)^2 Q^{d - r}$. Multiplying these two inequalities cancels $r$ identically:
+\item \emph{Branch 2c ($m = 1$, $Q^r > (p - 1)w$).} Then $r \ge 1$ (since $(p - 1)w \ge 2 > Q^0$), so $d - r \ge 1$ and $((p - 1)w)^2 Q^{d - r} \ge 4 \cdot 3 = 12 > 1$. Thus~\eqref{eq:congr_bounds} gives $p^{a - t} < 2 Q^r$ and $p^{a - t} < 2 ((p - 1)w)^2 Q^{d - r}$. Multiplying these two inequalities cancels $r$ identically:
 \[
-  p^{2a - 2s} < 4 (p - 1)^2 w^2 Q^d < 6 (p - 1)^2 w p^a,
+  p^{2a - 2t} < 4 (p - 1)^2 w^2 Q^d < 6 (p - 1)^2 w p^a,
 \]
-using $w Q^d < \frac{3}{2} p^a$ from~\eqref{eq:wQd}. Canceling $p^a$ and multiplying by $p^{2s}$ yields
+using $w Q^d < \frac{3}{2} p^a$ from~\eqref{eq:wQd}. Canceling $p^a$ and multiplying by $p^{2t}$ yields
 \[
-  p^a < 6(p - 1)^2 p^{2s} w < 6 p^2 (p^s w)^2 \le 6 p^2 W^2.
+  p^a < 6(p - 1)^2 p^{2t} w < 6 p^2 (p^t w)^2 \le 6 p^2 W^2.
 \]
 Combining with $N W < 2 M_{\mathrm{small}}^2 (p^a)^2$ as in Branch~2b yields
 \[
   N^2 p^a < 6 p^2 (N W)^2 < 24 p^2 M_{\mathrm{small}}^4 p^{4a} \implies N^2 < 24 M_{\mathrm{small}}^4 p^{3a + 2} < 24 M_{\mathrm{small}}^4 (p^{a+1})^3,
 \]
 giving~(3).
-\item \emph{Branch 2d ($m = 2$, $Q^r > ((p - 1)w)^2$).} Again $r \ge 1$, so~\eqref{eq:congr_bounds} gives $p^{a - s} < 2 Q^r$, i.e.\ $p^a < 2 p^s Q^r$. Also $E = 2d + r - 1$, so $Q \cdot Q^E = (Q^d)^2 Q^r$. Substituting into~\eqref{eq:pswQ} cancels $Q^r$ and $p^a$ identically:
+\item \emph{Branch 2d ($m = 2$, $Q^r > ((p - 1)w)^2$).} Again $r \ge 1$, so~\eqref{eq:congr_bounds} gives $p^{a - t} < 2 Q^r$, i.e.\ $p^a < 2 p^t Q^r$. Also $E = 2d + r - 1$, so $Q \cdot Q^E = (Q^d)^2 Q^r$. Substituting into~\eqref{eq:pswQ} cancels $Q^r$ and $p^a$ identically:
 \[
-  p^a w (Q^d)^2 Q^r < (2 p^s Q^r) w (Q^d)^2 Q^r \quad\Longrightarrow\quad p^a w (Q^d)^2 < 2 Q (p^s w Q^E) < 4 Q M_{\mathrm{small}} p^a,
+  p^a w (Q^d)^2 Q^r < (2 p^t Q^r) w (Q^d)^2 Q^r \quad\Longrightarrow\quad p^a w (Q^d)^2 < 2 Q (p^t w Q^E) < 4 Q M_{\mathrm{small}} p^a,
 \]
 so $w (Q^d)^2 < 4 Q M_{\mathrm{small}}$. Since $p^a < w Q^d$ by~\eqref{eq:wQd}, this implies $p^{2a} < w^2 (Q^d)^2 < 4 Q M_{\mathrm{small}} w$. On the other hand, $Q^{E - d} \mid \sigma(M_{\mathrm{small}}) < 2 M_{\mathrm{small}}$ and $w Q^d < \frac{3}{2} p^a$ give $w Q^E = (w Q^d) Q^{E - d} < 3 M_{\mathrm{small}} p^a$. Multiplying these two inequalities gives
 \[
@@ -308,7 +309,7 @@ This exhausts all cases and completes the proof.
 
 \section{Alternating Down/Up state machine and \texorpdfstring{$2$}{2}-adic non-equality}\label{sec:state}
 
-Write $N = \prod_{p \in \mathcal{P}} p^{a_p}$ where $\mathcal{P}$ is the set of $k = \omega(N)$ distinct odd prime factors of $N$ ($k \ge 3$), and define for each $p \in \mathcal{P}$ the prime-power increment
+This section gives a self-contained formulation of the Heath-Brown--Nielsen alternating induction~\cite{HeathBrown1994,Nielsen2003,Nielsen2015} (specifically the odd-denominator parity argument and alternating transition invariant of~\cite[Lemma~1.5]{Nielsen2015}), adapted to stop immediately upon entering the Final Up-Phase ($R = \emptyset$) and to match our Lean~4 state representation. Write $N = \prod_{p \in \mathcal{P}} p^{a_p}$ where $\mathcal{P}$ is the set of $k = \omega(N)$ distinct odd prime factors of $N$ ($k \ge 3$), and define for each $p \in \mathcal{P}$ the prime-power increment
 \[
   y_p := p^{a_p + 1}.
 \]
@@ -316,16 +317,16 @@ Observe that $p^{a_p} \cdot p = y_p$ and $(p - 1)\sigma(p^{a_p}) = y_p - 1$. For
 \begin{equation}\label{eq:stateAB}
   A(T, D) := \sigma(M_T) \prod_{p \in D} p, \qquad B(T, D) := 2 M_T \prod_{p \in D} (p - 1),
 \end{equation}
-together with the step counter $t := 2|T| + |D| \in \{0, 1, \dots, 2k\}$.
+together with the step counter $2|T| + |D| \in \{0, 1, \dots, 2k\}$.
 
-\begin{lemma}[Exact state ratio identity and $2$-adic non-equality]\label{lem:state}
+\begin{lemma}[Exact state ratio identity and $2$-adic non-equality; cf.~Nielsen~{\cite[Lemma~1.5]{Nielsen2015}}]\label{lem:state}
 For every partition $(T, D, R)$ of $\mathcal{P}$:
 \begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=2pt]
 \item \emph{Exact ratio identity:}
 \begin{equation}\label{eq:state_ratio}
   B(T, D) \left(\prod_{p \in D} y_p\right) M_R = A(T, D) \left(\prod_{p \in D} (y_p - 1)\right) \sigma(M_R).
 \end{equation}
-\item \emph{$2$-adic non-equality:} Whenever $D \neq \emptyset$ or $R \neq \emptyset$ (equivalently $t < 2k$), we have $A(T, D) \neq B(T, D)$.
+\item \emph{$2$-adic non-equality:} Whenever $D \neq \emptyset$ or $R \neq \emptyset$ (equivalently $2|T| + |D| < 2k$), we have $A(T, D) \neq B(T, D)$.
 \end{enumerate}
 \end{lemma}
 
@@ -337,7 +338,7 @@ For every partition $(T, D, R)$ of $\mathcal{P}$:
 If $D \neq \emptyset$, pick any $p \in D$. Since $p$ is odd, $2 \mid (p - 1)$, so $4 \mid 2(p - 1) \mid B(T, D)$. On the other hand, $\sigma(M_T) \mid \sigma(N) = 2N$ and $N$ is odd, so $4 \nmid \sigma(M_T)$; since $\prod_{r \in D} r$ is odd, $4 \nmid A(T, D)$. Therefore $A(T, D) \neq B(T, D)$.
 \end{proof}
 
-\begin{proposition}[Alternating reduction to the Final Up-Phase]\label{prop:alternating}
+\begin{proposition}[Alternating reduction to the Final Up-Phase; cf.~Heath-Brown~{\cite{HeathBrown1994}}, Nielsen~{\cite[Lemma~1.5]{Nielsen2015}}]\label{prop:alternating}
 There exists a partition $(T_*, D_*, \emptyset)$ of $\mathcal{P}$ with $s := |D_*| \ge 1$ such that, setting $A_* := A(T_*, D_*)$ and $B_* := B(T_*, D_*)$,
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
 \item $B_* < A_* < 2^{2^{2k - s}}$, and
@@ -390,11 +391,11 @@ For any subset $L \subseteq \mathcal{P}$ of prime factors of an odd perfect numb
 \end{lemma}
 
 \begin{proof}
-By Euler's theorem~\eqref{eq:euler}, at most one prime $q \in L$ is the special prime ($q \ge 5$, $a_q \ge 1$, so $y_q \ge 25$ and $\frac{y_q}{y_q - 1} \le \frac{25}{24}$). Every other prime $p \in L \setminus \{q\}$ has $a_p \ge 2$, hence $y_p \ge p^3$. If $3 \in L \setminus \{q\}$, it contributes at most $\frac{27}{26}$. All remaining primes $p \in L \setminus \{q, 3\}$ are distinct odd integers $\ge 5$. For every integer $k \ge 1$, the elementary polynomial identity
+By Euler's theorem~\eqref{eq:euler}, at most one prime $q \in L$ is the special prime ($q \ge 5$, $a_q \ge 1$, so $y_q \ge 25$ and $\frac{y_q}{y_q - 1} \le \frac{25}{24}$). Every other prime $p \in L \setminus \{q\}$ has $a_p \ge 2$, hence $y_p \ge p^3$. If $3 \in L \setminus \{q\}$, it contributes at most $\frac{27}{26}$. All remaining primes $p \in L \setminus \{q, 3\}$ are distinct odd integers $\ge 5$. For every integer $n \ge 1$, the elementary polynomial identity
 \[
-  (2k + 1)^4 - k^2\bigl(16(k + 1)^2 - 1\bigr) = 9k^2 + 8k + 1 > 0
+  (2n + 1)^4 - n^2\bigl(16(n + 1)^2 - 1\bigr) = 9n^2 + 8n + 1 > 0
 \]
-implies $\frac{(2k + 1)^3}{(2k + 1)^3 - 1} \le \frac{16 k^2}{16 k^2 - 1} \cdot \frac{16(k+1)^2 - 1}{16(k+1)^2}$. Telescoping from $k = 2$ ($2k + 1 = 5$) gives
+implies $\frac{(2n + 1)^3}{(2n + 1)^3 - 1} \le \frac{16 n^2}{16 n^2 - 1} \cdot \frac{16(n+1)^2 - 1}{16(n+1)^2}$. Telescoping from $n = 2$ ($2n + 1 = 5$) gives
 \[
   \prod_{\substack{p \in L \setminus \{q, 3\}}} \frac{y_p}{y_p - 1} \le \prod_{\substack{p \in L \setminus \{q, 3\}}} \frac{p^3}{p^3 - 1} < \frac{16 \cdot 2^2}{16 \cdot 2^2 - 1} = \frac{64}{63}.
 \]

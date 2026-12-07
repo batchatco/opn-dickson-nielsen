@@ -23,11 +23,11 @@ This reduces the leading constant $1$ in the published bounds $2^{4^k}$ (Nielsen
 
 ## Proof Highlights
 
-The proof is completely elementary (pure natural-number arithmetic, zero calculus, zero logarithms, zero external lower bounds on $\omega(N)$ or small prime factors):
+The proof is completely elementary (zero calculus, zero logarithms, zero external lower bounds on $\omega(N)$ or small prime factors), building on the Cook–Heath-Brown–Nielsen alternating induction with two new ingredients driving the $7/8$ saving:
 
-1. **Drift-free Phase Amplification (`lean/PhaseAmplification.lean`):** Self-contained pure-$\mathbb{N}$ (logarithm-free) proof via weighted AM–GM and division-free multiplicative Abel summation of the consequence $A_0 \prod_{i=1}^m x_i < (A_0 + 1)^{2^m} \le B_0^{2^m}$ of Nielsen's (2015, Lemma 1.4) Fermat-sequence crossing bound, eliminating $+1$ drift across arbitrarily many alternating rounds.
-2. **Universal Two-Prime-Power Squeeze (`lean/PrimePowerSqueeze.lean`) — the new mechanism driving the $7/8$ saving:** Paired direct and dual odd-parity congruences modulo $p^{a - s}$ for an arbitrary factorization $N = M_{\mathrm{small}} p^a Q^E$ yield four explicit sub-quadratic upper bounds on $N^2$.
-3. **Alternating State Machine & Final-Up Unimodal Closure (`lean/DicksonNielsen.lean`):** A 3-line mod-$4$ proof gives $A_t \neq B_t$ whenever the peeled prime set $D \neq \emptyset$, driving an alternating Down/Up reduction to a Final Up-Phase $(T_*, D_*, \emptyset)$ with $s = |D_*| \ge 1$ and $A_* < 2^{2^{2k - s}}$. Stopping two components early and combining the four squeeze outcomes with pure-integer unimodal endpoint bounds ($\alpha = 1/2$ and $\alpha = 2/7$) and an exact rational telescoping ratio bound $\prod_{p \in L} \frac{y_p}{y_p - 1} < \frac{100}{91} < \frac{11}{10}$ proves $N^2 < A_*^{7 \cdot 2^{s-2}} < 2^{7 \cdot 2^{2k - 2}}$.
+1. **Self-contained pure-$\mathbb{N}$ crossing & alternating machinery (`lean/PhaseAmplification.lean` & `lean/DicksonNielsen.lean`, after Cook 1999, Heath-Brown 1994, and Nielsen 2003, 2015):** Logarithm-free proofs of Nielsen's Fermat-sequence crossing bound (2015, Lemmas 1.2 & 1.4) and the alternating Down/Up state machine with parity non-equality (2015, Lemma 1.5), reaching a Final Up-Phase $(T_*, D_*, \emptyset)$ with $s = |D_*| \ge 1$ and $A_* < 2^{2^{2k - s}}$.
+2. **New Ingredient 1 — Universal Two-Prime-Power Squeeze (`lean/PrimePowerSqueeze.lean`):** Paired direct and dual odd-parity congruences modulo $p^{a - t}$ for an arbitrary factorization $N = M_{\mathrm{small}} p^a Q^E$ yield four explicit sub-quadratic upper bounds on $N^2$.
+3. **New Ingredient 2 — Final-Up Unimodal Closure (`lean/DicksonNielsen.lean`):** Stopping two components early and combining the four squeeze outcomes with pure-integer unimodal endpoint bounds ($\alpha = 1/2$ and $\alpha = 2/7$) and an exact rational telescoping ratio bound $\prod_{p \in L} \frac{y_p}{y_p - 1} < \frac{100}{91} < \frac{11}{10}$ proves $N^2 < A_*^{7 \cdot 2^{s-2}} < 2^{7 \cdot 2^{2k - 2}}$.
 
 ## Formal Verification in Pure Lean 4
 
