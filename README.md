@@ -1,9 +1,10 @@
 # An Improved Doubly-Exponential Upper Bound for Odd Perfect Numbers
 
 [![Verify Proofs](https://github.com/batchatco/opn-dickson-nielsen/actions/workflows/verify.yml/badge.svg)](https://github.com/batchatco/opn-dickson-nielsen/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24949093.svg)](https://doi.org/10.5281/zenodo.24949093)
 
 **Author:** Bradley Arthur Taylor  
-**Paper:** [`paper/main.pdf`](paper/main.pdf) ([`paper/main.tex`](paper/main.tex))
+**Manuscript (v1.0.0):** [Zenodo Preprint v1.0.0 (DOI: 10.5281/zenodo.24949094)](https://zenodo.org/records/24949094) · [All versions (Concept DOI: 10.5281/zenodo.24949093)](https://doi.org/10.5281/zenodo.24949093) · [local PDF](paper/main.pdf) ([`paper/main.tex`](paper/main.tex))
 
 ## Main Theorem
 
@@ -59,6 +60,21 @@ python3 src/verify_dickson_nielsen.py --self-test --table
 Expected output of `lake env lean AxiomAudit.lean`:
 ```text
 AxiomAudit PASSED: all 27 declarations depend strictly on [propext, Classical.choice, Quot.sound].
+```
+
+## Citation
+
+```bibtex
+@misc{Taylor2026OPNDicksonNielsen,
+  author       = {Taylor, Bradley Arthur},
+  title        = {An Improved Doubly-Exponential Upper Bound for Odd Perfect Numbers},
+  month        = dec,
+  year         = 2026,
+  version      = {1.0.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24949093},
+  url          = {https://doi.org/10.5281/zenodo.24949093}
+}
 ```
 
 ## AI-Assistance Disclosure
